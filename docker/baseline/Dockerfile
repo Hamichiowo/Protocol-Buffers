@@ -5,9 +5,9 @@ RUN apt-get update \
     && apt-get install -y --no-install-recommends bash ca-certificates curl unzip python3 sed \
     && rm -rf /var/lib/apt/lists/*
 
-WORKDIR /lab
-COPY scripts/verify-cve-2021-22570.sh /usr/local/bin/verify-cve-2021-22570.sh
-RUN chmod +x /usr/local/bin/verify-cve-2021-22570.sh
+WORKDIR /compat
+COPY scripts/check-protoc-compatibility.sh /usr/local/bin/check-protoc-compatibility.sh
+RUN chmod +x /usr/local/bin/check-protoc-compatibility.sh
 
-ENTRYPOINT ["/usr/local/bin/verify-cve-2021-22570.sh"]
-CMD ["--single", "3.14.0", "vulnerable"]
+ENTRYPOINT ["/usr/local/bin/check-protoc-compatibility.sh"]
+CMD ["--single", "3.14.0", "baseline"]
