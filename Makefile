@@ -1,21 +1,33 @@
 SHELL := /usr/bin/env bash
 
-.PHONY: verify build docker-vulnerable docker-fixed check-secrets clean
+.PHONY: verify build docker-baseline docker-current check check-syntax check-surface check-secrets clean
 
 verify:
-	./scripts/verify-cve-2021-22570.sh
+	./scripts/check-protoc-compatibility.sh
 
 build:
-	docker build -f docker/vulnerable/Dockerfile -t protobuf-cve-2021-22570:vulnerable .
-	docker build -f docker/fixed/Dockerfile -t protobuf-cve-2021-22570:fixed .
+	docker build -f docker/baseline/Dockerfile -t protobuf-compat:baseline .
+	docker build -f docker/current/Dockerfile -t protobuf-compat:current .
 
-docker-vulnerable:
-	docker build -f docker/vulnerable/Dockerfile -t protobuf-cve-2021-22570:vulnerable .
-	docker run --rm protobuf-cve-2021-22570:vulnerable --single 3.14.0 vulnerable
+docker-baseline:
+	docker build -f docker/baseline/Dockerfile -t protobuf-compat:baseline .
+	docker run --rm protobuf-compat:baseline --single 3.14.0 baseline
 
-docker-fixed:
-	docker build -f docker/fixed/Dockerfile -t protobuf-cve-2021-22570:fixed .
-	docker run --rm protobuf-cve-2021-22570:fixed --single 3.15.0 fixed
+docker-current:
+	docker build -f docker/current/Dockerfile -t protobuf-compat:current .
+	docker run --rm protobuf-compat:current --single 3.15.0 current
+
+check: check-syntax check-surface check-secrets
+
+check-syntax:
+	bash -n scripts/check-protoc-compatibility.sh
+	bash -n scripts/check-secrets.sh
+
+check-surface:
+	@test -s README.md
+	@test -s docs/compatibility-notes.md
+	@grep -q 'Protocol Buffers Compatibility Toolkit' README.md
+	@grep -q 'Compatibility Notes' docs/compatibility-notes.md
 
 check-secrets:
 	./scripts/check-secrets.sh
